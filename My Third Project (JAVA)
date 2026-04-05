@@ -1,0 +1,468 @@
+/** Book Class
+ * class Book is an abstract from superclass of PrintedBook and EBook.
+ * @Ashraf
+ * @14/7/2025
+ */
+public abstract class Book
+{
+      private String title;
+      private String author;
+      private String ISNB;
+      private int quantity;
+      private String genre;
+      private int pubYear;
+      private String status;
+      
+      //default constructor
+      public Book(){
+            title = "unknown";
+            author = "unknown";
+            ISNB = "unknown";
+            quantity = 0;
+            genre = "unknown";
+            pubYear = 0;
+            status = "unknown";
+      }
+      
+      //normal constructor
+      public Book(String t, String a, String i, int q, String g, int py, String s){
+            title = t;
+            author = a;
+            ISNB = i;
+            quantity = q;
+            genre = g;
+            pubYear = py;
+            status = s;
+      }
+      
+      //setter
+      public void setBook(String t, String a, String i, int q, String g, int py, String s){
+            title = t;
+            author = a;
+            ISNB = i;
+            quantity = q;
+            genre = g;
+            pubYear = py;
+            status = s;
+      }
+      
+      //setter for status only
+      public void setStatus (String s){
+          status = s;
+        }
+      
+      //getters
+      public String getTitle(){
+            return title;
+      }
+      
+      public String getAuthor(){
+            return author;
+      }
+       
+      public String getISNB(){
+            return ISNB;
+      }
+      
+      public int getQuantity(){
+            return quantity;
+      }
+      
+      public String getGenre(){
+            return genre;
+      }
+      
+      public int getPubYear(){
+            return pubYear;
+      }
+      
+      public String getStatus(){
+            return status;
+      }
+      
+      //printer toString
+      public String toString(){
+            return title + "\t" + author + "\t" + ISNB + "\t" + quantity + "\t" + genre + "\t" + pubYear + "\t" + status;
+      }
+}
+
+/** EBook Class
+ * @Ashraf
+ * @14/7/2025
+ */
+public class EBook extends Book
+{
+      // Attributes
+    private double fileSize;
+    private String format;
+
+    // Constructor
+    public EBook(String t, String a,String i,int q,String g,int py, String s, double fs, String f)
+    {
+        super(t,a,i,q,g,py,s); // call superclass constructor
+        fileSize = fs;
+        format = f;
+    }
+    
+    //setter
+    public void setEBook(String t, String a,String i,int q,String g,int py, String s, double fs, String f){
+        setBook(t,a,i,q,g,py,s);
+        fileSize = fs;
+        format = f;
+    }
+
+    // Getter for fileSize
+    public double getFileSize()
+    {
+        return fileSize;
+    }
+
+    // Getter for format
+    public String getFormat()
+    {
+        return format;
+    }
+
+    //printer toString
+    public String toString()
+    {
+        return super.toString() + "\t" + "File Size: " + fileSize + "MB" + "\t" + "Format: " + format;
+    }
+}
+
+/** FileHandler Class
+ * @Ashraf
+ * @14/7/2025
+ */
+import java.io.*;
+
+public class FileHandler {
+    //Load books from file into inventory
+    public static void loadBooks(String printedFile, String ebookFile, Book[] inventory, int[] bookCount) throws IOException {
+        //Load PrintedBooks
+        BufferedReader br = new BufferedReader(new FileReader(printedFile));
+        String line;
+        while ((line = br.readLine()) != null && bookCount[0] < inventory.length) {
+            String[] data = line.split(":");
+            if (data.length == 7) {
+                String title = data[0];
+                String author = data[1];
+                String genre = data[2];
+                int year = Integer.parseInt(data[3]);
+                String isnb = data[4];
+                int pages = Integer.parseInt(data[5]);
+                String coverType = data[6];
+
+                inventory[bookCount[0]] = new PrintedBook(title, author, isnb, 1, genre, year, "Available", pages, coverType);
+                bookCount[0]++;
+            }
+        }
+        br.close();
+
+        //Load EBooks
+        br = new BufferedReader(new FileReader(ebookFile));
+        while ((line = br.readLine()) != null && bookCount[0] < inventory.length) {
+            String[] data = line.split(":");
+            if (data.length == 7) {
+                String title = data[0];
+                String author = data[1];
+                String genre = data[2];
+                int year = Integer.parseInt(data[3]);
+                String isnb = data[4];
+                double fileSize = Double.parseDouble(data[5]);
+                String format = data[6];
+
+                inventory[bookCount[0]] = new EBook(title, author, isnb, 1, genre, year, "Available", fileSize, format);
+                bookCount[0]++;
+            }
+        }
+        br.close();
+    }
+
+    //Save current inventory back to file
+    public static void saveBooks(String printedFile, String ebookFile, Book[] inventory, int bookCount) throws IOException {
+        BufferedWriter printedOut = new BufferedWriter(new FileWriter(printedFile));
+        BufferedWriter ebookOut = new BufferedWriter(new FileWriter(ebookFile));
+
+        for (int i = 0; i < bookCount; i++) {
+            Book b = inventory[i];
+            if (b instanceof PrintedBook) {
+                PrintedBook pb = (PrintedBook) b;
+                printedOut.write(pb.getTitle() + ":" + pb.getAuthor() + ":" + pb.getGenre() + ":" +
+                        pb.getPubYear() + ":" + pb.getISNB() + ":" + pb.getPages() + ":" + pb.getCoverType());
+                printedOut.newLine();
+            } else if (b instanceof EBook) {
+                EBook eb = (EBook) b;
+                ebookOut.write(eb.getTitle() + ":" + eb.getAuthor() + ":" + eb.getGenre() + ":" +
+                        eb.getPubYear() + ":" + eb.getISNB() + ":" + eb.getFileSize() + ":" + eb.getFormat());
+                ebookOut.newLine();
+            }
+        }
+
+        printedOut.close();
+        ebookOut.close();
+    }
+}
+
+/** MenuHelper Class
+ * @Ashraf
+ * @14/7/2025
+ */
+import javax.swing.JOptionPane;
+public class MenuHelper
+{
+    static Book [] inventory = new Book [100];
+    static int bookCount = 0;
+    
+    //display menu
+    public static void printMenu (){
+    }
+    
+    //add new book
+    public static void addNewBook() {
+        if (bookCount >= inventory.length) {
+            JOptionPane.showMessageDialog(null, "Inventory full. Cannot add more books.");
+            return;
+        }
+
+        String type = JOptionPane.showInputDialog("Enter book type ([P]rinted or [E]Book):");
+        String title = JOptionPane.showInputDialog("Title:");
+        String author = JOptionPane.showInputDialog("Author:");
+        String isnb = JOptionPane.showInputDialog("ISNB:");
+        String genre = JOptionPane.showInputDialog("Genre:");
+
+        int year = getIntInput("Publication Year:");
+        if (year == -1) return;
+
+        String status = JOptionPane.showInputDialog("Status (Available, Checked Out, Reserved):");
+
+        int quantity = getIntInput("Quantity:");
+        if (quantity == -1) return;
+
+        if (type.equalsIgnoreCase("P")) {
+            int pages = getIntInput("Number of Pages:");
+            if (pages == -1) return;
+
+            String coverType = JOptionPane.showInputDialog("Cover Type (Hardcover, Paperback):");
+            inventory[bookCount] = new PrintedBook(title, author, isnb, quantity, genre, year, status, pages, coverType);
+            JOptionPane.showMessageDialog(null, "Printed Book added successfully!");
+        } else if (type.equalsIgnoreCase("E")) {
+            double fileSize = getDoubleInput("File Size (MB):");
+            if (fileSize == -1) return;
+
+            String format = JOptionPane.showInputDialog("Format (PDF, TXT):");
+            inventory[bookCount] = new EBook(title, author, isnb, quantity, genre, year, status, fileSize, format);
+            JOptionPane.showMessageDialog(null, "EBook added successfully!");
+        } else {
+            JOptionPane.showMessageDialog(null, "ERROR! Invalid book type. Must be 'P' or 'E'.");
+            return;
+        }
+
+        bookCount++;
+    }
+
+    // Delete book
+    public static void deleteBookByISNB() {
+        String isnb = JOptionPane.showInputDialog("Enter ISNB to delete:");
+        boolean found = false;
+
+        for (int i = 0; i < bookCount; i++) {
+            if (inventory[i] != null && inventory[i].getISNB().equalsIgnoreCase(isnb)) {
+                for (int j = i; j < bookCount - 1; j++) {
+                    inventory[j] = inventory[j + 1];
+                }
+                inventory[bookCount - 1] = null;
+                bookCount--;
+                found = true;
+                JOptionPane.showMessageDialog(null, "Book with ISNB " + isnb + " has been deleted.");
+                break;
+            }
+        }
+
+        if (!found) {
+            JOptionPane.showMessageDialog(null, "ERROR! No book found with ISNB '" + isnb + "'.");
+        }
+    }
+
+    // Update status
+    public static void updateBookStatus() {
+        String isnb = JOptionPane.showInputDialog("Enter ISNB of the book to update:");
+        for (int i = 0; i < bookCount; i++) {
+            if (inventory[i] != null && inventory[i].getISNB().equalsIgnoreCase(isnb)) {
+                String currentStatus = inventory[i].getStatus();
+                String newStatus = JOptionPane.showInputDialog("Current status: " + currentStatus + "\nEnter new status:");
+                inventory[i].setStatus(newStatus);
+                JOptionPane.showMessageDialog(null, "Status updated successfully.");
+                return;
+            }
+        }
+        JOptionPane.showMessageDialog(null, "We're sorry, book not found.");
+    }
+
+    // Search by title
+    public static void searchBookByTitle() {
+        String searchBook = JOptionPane.showInputDialog("Enter title to search for:");
+        boolean found = false;
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < bookCount; i++) {
+            if (inventory[i] != null && inventory[i].getTitle().equalsIgnoreCase(searchBook)) {
+                result.append(inventory[i].toString()).append("\n\n");
+                found = true;
+            }
+        }
+
+        if (found) {
+            JOptionPane.showMessageDialog(null, result.toString());
+        } else {
+            JOptionPane.showMessageDialog(null, "We're sorry, no books found matching that title.");
+        }
+    }
+
+    // List all books
+    public static void listAllBooks() {
+        if (bookCount == 0) {
+            JOptionPane.showMessageDialog(null, "The inventory is currently empty.");
+        } else {
+            StringBuilder list = new StringBuilder("ALL BOOKS IN INVENTORY:\n\n");
+            for (int i = 0; i < bookCount; i++) {
+                Book b = inventory[i];
+                list.append("Title: ").append(b.getTitle()).append("\n")
+                    .append("Author: ").append(b.getAuthor()).append("\n")
+                    .append("ISNB: ").append(b.getISNB()).append("\n")
+                    .append("Status: ").append(b.getStatus()).append("\n")
+                    .append("Year: ").append(b.getPubYear()).append("\n")
+                    .append("-----------------------------\n");
+            }
+            JOptionPane.showMessageDialog(null, list.toString());
+        }
+    }
+
+    // Helper methods to validate inputs
+    private static int getIntInput(String message) {
+        try {
+            return Integer.parseInt(JOptionPane.showInputDialog(message));
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Invalid input.");
+            return -1;
+        }
+    }
+
+    private static double getDoubleInput(String message) {
+        try {
+            return Double.parseDouble(JOptionPane.showInputDialog(message));
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Invalid input.");
+            return -1;
+        }
+    }
+}
+
+/** PrintedBook Class
+ * @Ashraf
+ * @14/7/2025
+ */
+public class PrintedBook extends Book
+{  
+    private int pages;
+    private String coverType;
+
+    // Constructor
+    public PrintedBook(String t, String a,String i,int q,String g,int py, String s, int p, String ct) {
+         super(t,a,i,q,g,py,s); // call superclass constructor
+         pages= p;
+         coverType = ct;
+    }
+
+    // Setters
+    public void setPrintedBook(String t, String a,String i,int q,String g,int py, String s, int p, String ct){
+          setBook(t,a,i,q,g,py,s);
+          pages = p;
+          coverType = ct;
+    }
+    // Getters
+    public int getPages() {
+          return pages;
+    }
+
+    public String getCoverType() {
+          return coverType;
+    }   
+    
+    //printer toString
+    public String toString(){
+          return super.toString() + "\t" + pages + "\t" + coverType;
+    }
+}
+
+/** TestBook Class
+ * @Ashraf
+ * @14/7/2025
+ */
+import javax.swing.JOptionPane;
+import java.io.IOException;
+
+public class TestBook {
+    public static void main(String[] args) throws IOException {
+        //Scanner input = new Scanner(System.in);
+
+        Book[] inventory = new Book[100];
+        int[] bookCountRef = {0};
+
+        FileHandler.loadBooks("Printedbook.txt", "EBook.txt", inventory, bookCountRef);
+
+        MenuHelper.inventory = inventory;
+        MenuHelper.bookCount = bookCountRef[0];
+
+        int choice = 0;
+
+        do {
+            String menu = "1. Add New Book\n"
+                        + "2. Delete Book by ISBN\n"
+                        + "3. Update Book Status\n"
+                        + "4. Search Book by Title\n"
+                        + "5. List All Books\n"
+                        + "6. Exit\n";
+
+            String input = JOptionPane.showInputDialog(null, menu + "\nEnter your choice:");
+            if (input == null) {
+                // User pressed Cancel or closed dialog
+                break;
+            }
+
+            try {
+                choice = Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "Invalid input. Please enter a number.");
+                continue;
+            }
+
+            switch (choice) {
+                case 1:
+                    MenuHelper.addNewBook();
+                    break;
+                case 2:
+                    MenuHelper.deleteBookByISNB();
+                    break;
+                case 3:
+                    MenuHelper.updateBookStatus();
+                    break;
+                case 4:
+                    MenuHelper.searchBookByTitle();
+                    break;
+                case 5:
+                    MenuHelper.listAllBooks();
+                    break;
+                case 6:
+                    JOptionPane.showMessageDialog(null, "Exiting the program. Saving changes...");
+                    break;
+                default:
+                    JOptionPane.showMessageDialog(null, "Invalid choice. Please try again :)");
+            }
+
+        } while (choice != 6);
+
+        FileHandler.saveBooks("Printedbook.txt", "EBook.txt", MenuHelper.inventory, MenuHelper.bookCount);
+        JOptionPane.showMessageDialog(null, "All changes saved. Goodbye!");
+    }
+}
