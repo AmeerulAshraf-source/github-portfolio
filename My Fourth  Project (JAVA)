@@ -1,0 +1,387 @@
+/** RegisteredMerchant Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+ public class RegisteredMerchant
+{
+    private int merchantID;
+    private String name;
+    private char category;
+    private double dailySales;
+
+    // Normal constructor
+    public RegisteredMerchant(int merchantID, String name, char category, double dailySales)
+    {
+        this.merchantID = merchantID;
+        this.name = name;
+        this.category = category;
+        this.dailySales = dailySales;
+    }
+
+    // Copy constructor
+    public RegisteredMerchant(RegisteredMerchant rm)
+    {
+        this.merchantID = rm.merchantID;
+        this.name = rm.name;
+        this.category = rm.category;
+        this.dailySales = rm.dailySales;
+    }
+
+    // Getter
+    public int getMerchantID()
+    {
+        return merchantID;
+    }
+
+    // Update sales 
+    public void updateSales(double amount)
+    {
+        this.dailySales += amount;
+    }
+     public boolean isQualifiedForEwallet()
+    {
+        return dailySales >= 100;
+    }
+    // Display method 
+    public void display()
+    {
+        System.out.println("ID: " + merchantID);
+        System.out.println("Name: " + name);
+        System.out.println("Category: " + category);
+        System.out.println("Daily Sales: RM" + dailySales);
+        System.out.println("-----------------------");
+    }
+}
+
+/** Node Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+public class Node
+
+{
+    private RegisteredMerchant data;
+    private Node next;
+
+    // Constructor
+    public Node(RegisteredMerchant m) {
+        data = m;
+        next = null;
+    }
+
+    public RegisteredMerchant getData() {
+        return data;
+    }
+
+    public Node getNext() {
+        return next;
+    }
+
+    public void setNext(Node n) {
+        next = n;
+    }
+    
+}
+
+/** Queue Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+public class Queue {
+    private Node front;
+    private Node rear;
+
+    public Queue() {
+        front = null;
+        rear = null;
+    }
+
+    // enqueue (adds merchant to the queue)
+    public void enqueue(RegisteredMerchant rm) {
+        Node newNode = new Node(rm);
+        if (isEmpty()) {
+            front = rear = newNode;
+        } else {
+            rear.setNext(newNode);
+            rear = newNode;
+        }
+        System.out.println("Merchant enqueued: " + rm.getMerchantID());
+    }
+
+    // dequeue (removes merchant from the front)
+    public RegisteredMerchant dequeue() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty, nothing to dequeue");
+            return null;
+        }
+
+        RegisteredMerchant removedMerchant = front.getData();
+        front = front.getNext();
+        if (front == null) {
+            rear = null;
+        }
+
+        System.out.println("Merchant dequeued: " + removedMerchant.getMerchantID());
+        return removedMerchant;
+    }
+
+    // peek (views the next merchant to receive incentive)
+    public RegisteredMerchant peek() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty");
+            return null;
+        }
+        return front.getData();
+    }
+
+    // checks if queue is empty
+    public boolean isEmpty() {
+        return front == null;
+    }
+
+    // displayQueue
+    public void displayQueue() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty");
+            return;
+        }
+
+        Node current = front;
+        System.out.print("Queue: ");
+        while (current != null) {
+            System.out.print(current.getData().getMerchantID() + " -> ");
+            current = current.getNext();
+        }
+        System.out.println("null");
+    }
+}
+
+/** StackNode Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+public class StackNode 
+{
+       private RegisteredMerchant data;
+       private StackNode next;
+       
+       // Constructor
+       public StackNode(RegisteredMerchant rm) {
+             this.data = rm;
+             this.next = null;
+       }
+
+       public RegisteredMerchant getData() {
+             return data;
+       } 
+
+       public StackNode getNext() {
+             return next;
+       }
+
+       public void setNext(StackNode n) {
+             this.next = n;
+       }
+}
+
+/** UpdateStack Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+public class UpdateStack 
+{
+       private StackNode top;
+
+       public UpdateStack() {
+             top = null;
+       }
+
+       // push – stores registered merchant’s previous state
+       public void push(RegisteredMerchant rm) {
+             // snapshot copy for undo
+             RegisteredMerchant copy = new RegisteredMerchant(rm);
+             StackNode newNode = new StackNode(copy);
+             newNode.setNext(top);
+             top = newNode;
+       }
+
+       // pop – restores last saved state (undo)
+       public RegisteredMerchant pop() {
+             if (isEmpty()) {
+                 return null;
+             }
+             RegisteredMerchant lastState = top.getData();
+             top = top.getNext();
+             return lastState;
+       }
+
+       // peek – views top of the stack
+       public RegisteredMerchant peek() {
+             if (isEmpty()) 
+                 return null;
+             return top.getData();
+       }
+
+       // isEmpty – returns true if no undo available
+       public boolean isEmpty() {
+             return top == null;
+       }
+
+       // clear – empties the whole stack
+       public void clear() {
+             top = null;
+       }
+}
+
+/** MerchantApps Class
+ * @author (Ashraf)
+ * @version (6.1.26)
+ */
+import java.util.Scanner;
+
+public class MerchantApps {
+    public static void main(String[] args) {
+        MerchantList ml = new MerchantList();
+        UpdateStack us = new UpdateStack();
+        Queue q = new Queue();
+        Scanner sc = new Scanner(System.in);
+
+        boolean exit = false;
+        
+        //data testing
+        //add merchant
+        RegisteredMerchant m1 = new RegisteredMerchant(101,"Ikan Pak Abu",'F',150.00);
+        RegisteredMerchant m2 = new RegisteredMerchant(102,"Sayur Segar Mak Tuyah",'V',250.00);
+        RegisteredMerchant m3 = new RegisteredMerchant(103,"Buahan Tok Wan",'L',180.00);
+        
+        ml.addMerchant(m1);
+        ml.addMerchant(m2);
+        ml.addMerchant(m3);
+        
+        while (!exit) {
+            System.out.println("\n=== Merchant Management System ===");
+            System.out.println("1. Add Merchant");
+            System.out.println("2. Update Merchant Sales");
+            System.out.println("3. Undo Last Update");
+            System.out.println("4. Add qualified merchant to incentive list by ID");
+            System.out.println("5. Removes Merchant from Incentive list by ID");
+            System.out.println("6. Search Merchant by ID");
+            System.out.println("7. Remove Merchant by ID");
+            System.out.println("8. Display All Merchants");
+            System.out.println("9. Display Qualifies Merchants for Incentive");
+            System.out.println("0. Exit");
+            System.out.print("Choose an option: ");
+            
+            int choice = sc.nextInt();
+            sc.nextLine(); 
+
+            switch (choice) {
+                case 1:
+                    //Add Merchant
+                    System.out.print("Enter Merchant ID: ");
+                    int id = sc.nextInt();
+                    sc.nextLine(); 
+                    System.out.print("Enter Merchant Name: ");
+                    String name = sc.nextLine();
+                    System.out.print("Enter Category (F/V/L): ");
+                    char category = sc.next().charAt(0);
+                    System.out.print("Enter Daily Sales: RM");
+                    double sales = sc.nextDouble();
+                    sc.nextLine(); 
+                    RegisteredMerchant newMerchant = new RegisteredMerchant(id, name, category, sales);
+                    ml.addMerchant(newMerchant);
+                    System.out.println("Merchant added successfully!");
+                    break;
+
+                case 2:
+                    //Update Sales
+                    System.out.print("Enter Merchant ID to update sales: ");
+                    int updateId = sc.nextInt();
+                    System.out.print("Enter amount to add to sales: RM");
+                    double amount = sc.nextDouble();
+                    RegisteredMerchant m = ml.searchMerchant(updateId);
+                    if (m != null) {
+                        us.push(m); 
+                        ml.updateMerchantSales(updateId, amount);
+                        System.out.println("Sales updated successfully!");
+                    } else {
+                        System.out.println("Merchant not found!");
+                    }
+                    break;
+
+                case 3:
+                    //Undo Last Update
+                    RegisteredMerchant prev = us.pop();
+                    if (prev != null) {
+                        // Replace old merchant data in list
+                        ml.removeMerchant(prev.getMerchantID());
+                        ml.addMerchant(prev);
+                        System.out.println("Last update undone successfully!");
+                    } else {
+                        System.out.println("Nothing to undo!");
+                    }
+                    break;
+
+                case 4:
+                    //Enqueue Qualified Merchants
+                    Node current = ml.head; // Assuming head is public or add a getter
+                    if (current == null) {
+                        System.out.println("No merchants to check for incentives.");
+                        break;
+                    }
+                    while (current != null) {
+                        if (current.getData().isQualifiedForEwallet()) {
+                            q.enqueue(current.getData());
+                        }
+                        current = current.getNext();
+                    }
+                    System.out.println("Qualified merchants enqueued!");
+                    break;
+
+                case 5:
+                    //Dequeue Merchant
+                    q.dequeue();
+                    break;
+
+                case 6:
+                    //Search Merchant
+                    System.out.print("Enter Merchant ID to search: ");
+                    int searchId = sc.nextInt();
+                    RegisteredMerchant searchResult = ml.searchMerchant(searchId);
+                    if (searchResult != null) {
+                        searchResult.display();
+                    } else {
+                        System.out.println("Merchant not found!");
+                    }
+                    break;
+
+                case 7:
+                    //Remove Merchant
+                    System.out.print("Enter Merchant ID to remove: ");
+                    int removeId = sc.nextInt();
+                    ml.removeMerchant(removeId);
+                    break;
+
+                case 8:
+                    //Display All Merchants
+                    ml.displayAllMerchants();
+                    break;
+
+                case 9:
+                    //Display Queue
+                    q.displayQueue();
+                    break;
+
+                case 0:
+                    exit = true;
+                    System.out.println("Exiting program...");
+                    break;
+
+                default:
+                    System.out.println("Invalid option. Try again.");
+            }
+        }
+
+        sc.close();
+    }
+}
