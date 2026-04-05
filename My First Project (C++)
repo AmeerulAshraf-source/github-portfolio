@@ -1,0 +1,195 @@
+//Program by Mohammed Ameerul Ashraf Bin Mohamad Ali (2024286658)
+//Title : Individual Assignment
+
+//to import library
+#include <iostream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+
+void holidayDetails() 
+{
+    //Welcoming message
+	cout << "----------------------------------------------------------" << endl;
+	cout << "\t******\tWelcome To Kenyalang Travel ******" << endl;
+	cout << "----------------------------------------------------------" << endl;
+	
+	cout << "Let's start planning your perfect holiday!" << endl;
+	cout << "Here is our holiday categories and package" << endl;
+	
+	cout << "\nDomestic (Withim Sarawak): " << endl;
+	cout << "D100A - Nature Explorer   : RM300" << endl;
+	cout << "D100B - Cultural Heritage : RM250" << endl;
+	cout << "D100C - Island Getaway    : RM350" << endl;
+	
+	cout << "\nPenisular Malaysia: " << endl;
+	cout << "P100A - City Tour        : RM400" << endl;
+	cout << "P100B - Beach Relaxation : RM500" << endl;
+	cout << "P100C - Highland Escape  : RM450" << endl;
+	
+	cout << "\nAdditional Option: " << endl;
+	cout << "- Tour Guide (Standard: RM50, VIP: RM100)" << endl;
+	cout << "- Domestic Transport" << endl;
+	cout << "  (Bus: RM30, Bus+Boat: RM50, No transport: RM0)" << endl;
+	cout << "- Penisular Flight (Economy: RM200, Business: RM400)" << endl;
+	
+	cout << "----------------------------------------------------------" << endl;
+}
+
+
+int main ()
+{
+	holidayDetails();
+	
+	string name, phoneNumber, category, package, tourGuide, transport;
+	int paxNumber, totalCost;
+	double budget, transportCost, tourGuideCost, packageCost;
+	
+	cout << "CUSTOMER DETAILS" << endl;
+	cout << "Please Enter Your Full Name: ";
+	cin >> name;
+	getline(cin,name);
+	cout << "Please Enter Phone Number: ";
+	cin >> phoneNumber;
+	cout << "Please Enter The Number Of People In Your Group: ";
+	cin >> paxNumber;
+	cout << "Please Enter Your Budget: ";
+	cin >> budget;
+	
+	cout << "HOLIDAY PLAN" << endl;
+	cout << "Select Holiday Category (D:Domestic | P:Penisular): ";
+	cin >> category;
+	
+	if (category != "D" && category != "d" && category != "P" && category != "p" ) 
+	{
+        cerr << "Invalid category selected. Please rerun program to continue." << endl;
+        return 1;
+    }
+	
+	if (category == "D" || category == "d")
+{
+	           cout << "Select Package (D100A | D100B | D100C): ";
+   	           cin >> package; 
+	         if (package == "D100A")
+	    	     packageCost = 300;
+	    else if (package == "D100B")
+	             packageCost = 250;
+	    else if (package == "D100C")
+	             packageCost = 350;
+	else
+	{
+	    cerr << "Invalid Package selected. Please rerun program to continue." << endl;
+        return 1;
+    }
+	 
+	cout << "Select Tour Guide (Standard or None): ";
+    cin >> tourGuide;   
+	if (tourGuide == "Standard" || tourGuide == "None")
+{ 
+	         if (tourGuide == "Standard")
+	    	     tourGuideCost = 50;
+	    else if (tourGuide == "None")
+	             tourGuideCost = 0;         
+	else 
+	{
+	    cerr << "Invalid Tour Guide selected. Please rerun program to continue." << endl;
+        return 1;
+    }
+}
+   
+    cout << "Select Transportation (Bus, Bus+Boat or None): ";
+    cin >> transport;
+    if (transport == "Bus" || transport == "Bus+Boat" || transport == "None")
+{
+	         if (transport == "Bus")
+	             transportCost = 30;
+        else if (transport == "Bus+Boat" && package == "D100C") 
+	 	        transportCost = 50;
+        else if (transport == "None") 
+	            transportCost = 0;
+    else 
+	{
+        cerr << "Invalid transportation option or unavailable for selected package. Please rerun program to continue." << endl;
+        return 1;
+    }
+  }
+}
+
+	if (category == "P" || category == "p")
+{
+	           cout << "Select Package (P100A | P100B | P100C): ";
+   	           cin >> package; 
+	         if (package == "P100A")
+	    	     packageCost = 400;
+	    else if (package == "P100B")
+	             packageCost = 500;
+	    else if (package == "P100C")
+	             packageCost = 450;
+	else 
+	{
+	    cerr << "Invalid Package selected. Please rerun program to continue." << endl;
+        return 1;
+    }
+
+	cout << "Select Tour Guide (Standard or VIP): ";
+    cin >> tourGuide;
+		
+	if (tourGuide == "Standard" || tourGuide == "VIP")
+{
+	         if (tourGuide == "Standard")
+	    	     tourGuideCost = 100;
+	    else if (tourGuide == "VIP")
+	             tourGuideCost = 200;         
+	else 
+	{
+	    cerr << "Invalid Tour Guide selected. Please rerun program to continue." << endl;
+        return 1;
+    }
+}
+  
+    cout << "Select Flight Type (Business or Economy): ";
+    cin >> transport;
+    if (transport == "Business" || transport == "Economy")
+{
+	         if (transport == "Business")
+	             transportCost = 400;
+        else if (transport == "Economy") 
+	            transportCost = 200;
+    else 
+	{
+        cerr << "Invalid transportation option or unavailable for selected package. Please rerun program to continue." << endl;
+        return 1;
+    }
+  }
+}
+
+    double originalCost = (packageCost + transportCost + tourGuideCost) * paxNumber;
+    // Display summary
+    cout << "----------------------------------------------------------" << endl;
+	cout << "\t                Summary report" << endl;
+	cout << "----------------------------------------------------------" << endl;
+    cout << "\nDear" << name << "," << endl;
+    if (paxNumber >= 5) {
+    	totalCost = originalCost - (originalCost * 0.2);
+    cout << "Original Cost: RM" << originalCost << endl;
+    cout << "You are entitled for 20% discount!" << endl;
+    cout << "Total Cost (after discount): RM" << totalCost << endl;
+}   
+    else 
+	{
+          totalCost = originalCost;
+          cout << "Total Cost: RM" << totalCost << endl;
+	}
+
+    // Check financial status
+    if (totalCost > budget) 
+	{
+        cout << "Warning Your Plan Exceeds Budget! Consider revising your options." << endl;
+    } else {
+        cout << "Your Plan Is Within Budget! Enjoy your trip!" << endl;
+    }
+    cout << "----------------------------------------------------------" << endl;
+
+    return 0;
+}
