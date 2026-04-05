@@ -1,0 +1,179 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+//function prototypes
+void displayWelcomingMessage();
+void getStuDetails(string& stuName, int& stuID, int& numSub);
+void displayStuDetails(const string& stuName, int stuID, double cgpa, const string& finalGrade);
+double calcGradePoint(const string& grade);
+double calcCGPA(int numSub, string grades [], int creditHours []);
+string calcFinalGrade(double cgpa);
+
+
+int main() {
+    const int maxSub = 10;
+    char response = 'y';
+    
+    displayWelcomingMessage(); //function call
+
+    while (response == 'Y' || response == 'y') {
+    	
+
+        string stuName;
+        int stuID, numSub;
+        
+        getStuDetails(stuName, stuID, numSub); //function call
+
+        if (numSub <= 0 || numSub > maxSub) {
+            cout << "Invalid number of subjects. Please enter a value between 1 and " << maxSub << "." << endl;
+            continue;
+        }
+        
+        string grades[maxSub];
+        int creditHours[maxSub];
+
+        double cgpa = calcCGPA (numSub, grades, creditHours); //function call
+        string finalGrade = calcFinalGrade(cgpa); //function call
+
+        displayStuDetails(stuName, stuID, cgpa, finalGrade); //function call
+
+        cout << "Do you want to calculate for another student? (Y/N): ";
+        cin >> response;
+    }
+
+    cout << "Thank you for using the student grade calculator! Goodbye." << endl;
+    return 0;
+}
+
+//function definition
+//function to display welcoming message
+void displayWelcomingMessage() {
+	cout << "+--------------------------------------------------------------------+" << endl;
+    cout << "              Welcome to the student's grade calculator!" << endl;
+    cout << "+--------------------------------------------------------------------+" << endl;
+    cout << "Our tool helps you calculate your grade accurately and efficiently. :)" << endl;
+}
+
+//function to get student details
+void getStuDetails(string& stuName, int& stuID, int& numSub) {
+    cin.ignore(); 
+    cout << "\nStudent Details" << endl;
+    cout << "\nEnter student's name: ";
+    getline(cin, stuName);
+
+    cout << "Enter student's ID: ";
+    cin >> stuID;
+
+    cout << "Enter the number of subjects: ";
+    cin >> numSub;
+}
+
+//function to display student's details
+void displayStuDetails(const string& stuName, int stuID, double cgpa, const string& finalGrade) {
+	cout << "+--------------------------------------------------------------------+" << endl;
+    cout << "                               Results" << endl;
+    cout << "+--------------------------------------------------------------------+" << endl;
+    cout << fixed << setprecision (2);
+	cout << "Student's Name: " << stuName << endl;
+    cout << "Student's ID: " << stuID << endl;
+    cout << "CGPA: " << cgpa << endl;
+    cout << "Final Grade: " << finalGrade << endl;
+    cout << "+--------------------------------------------------------------------+" << endl;
+    cout << endl;
+}
+
+//function to calculate grade point
+double calcGradePoint(const string& grade) {
+    double gradePoint = 0.0;
+
+    if (grade == "A" || grade == "A+")
+        gradePoint = 4.0;
+    else if (grade == "A-")
+        gradePoint = 3.7;
+    else if (grade == "B+")
+        gradePoint = 3.3;
+    else if (grade == "B")
+        gradePoint = 3.0;
+    else if (grade == "B-")
+        gradePoint = 2.7;
+    else if (grade == "C+")
+        gradePoint = 2.3;
+    else if (grade == "C")
+        gradePoint = 2.0;
+    else if (grade == "C-")
+        gradePoint = 1.7;
+    else if (grade == "D+")
+        gradePoint = 1.3;
+    else if (grade == "D")
+        gradePoint = 1.0;
+    else if (grade == "E")
+        gradePoint = 0.7;
+    else
+    	gradePoint = 0.0;
+
+    return gradePoint;
+}
+
+//function to calculate cgpa
+double calcCGPA(int numSub, string grades[], int creditHours[]) {
+    double totalGradePoints = 0.0;
+    int totalCredits = 0;
+
+    for (int i = 0; i < numSub; i++) {
+    	
+        cout << "Enter grade for subject " << i + 1 << ": ";
+        cin >> grades [i];
+        cout << "Enter credit hours for subject " << i + 1 << ": ";
+        cin >> creditHours [i];
+
+        if (creditHours [i] <= 0) {
+            cout << "\nCredit hours must be greater than zero!" << endl;
+            i--;
+            continue;
+        }
+
+        double gradePoint = calcGradePoint(grades [i]);
+        if (gradePoint == 0.0) {
+            cout << "\nInvalid grade entered. Please try again." << endl;
+            i--;
+            continue;
+        }
+
+  		totalGradePoints = totalGradePoints + (gradePoint * creditHours[i]);
+		totalCredits = totalCredits + creditHours [i];
+    }
+
+    return totalGradePoints / totalCredits;
+}
+
+//function to calculate final grade
+string calcFinalGrade(double cgpa) {
+    string finalGrade;
+
+    if (cgpa >= 4.0)
+        finalGrade = "A+";
+    else if (cgpa >= 3.7)
+        finalGrade = "A";
+    else if (cgpa >= 3.3)
+        finalGrade = "A-";
+    else if (cgpa >= 3.0)
+        finalGrade = "B+";
+    else if (cgpa >= 2.7)
+        finalGrade = "B";
+    else if (cgpa >= 2.3)
+        finalGrade = "B-";
+    else if (cgpa >= 2.0)
+        finalGrade = "C+";
+    else if (cgpa >= 1.7)
+        finalGrade = "C";
+    else if (cgpa >= 1.3)
+        finalGrade = "C-";
+    else if (cgpa >= 1.0)
+        finalGrade = "D+";
+    else
+        finalGrade = "F";
+
+    return finalGrade;
+}
